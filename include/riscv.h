@@ -68,4 +68,6 @@ extern void trap_vector();
 void init_gpu();
 void flush_gpu();
 
+void clock_main();
+
 #endif

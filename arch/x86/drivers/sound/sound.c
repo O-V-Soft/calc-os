@@ -1,59 +1,67 @@
-#include <cmos.h>
 #include <video.h>
-#include <mouse.h>
 #include <utils.h>
 #include <keyboard.h>
-#include <idt.h>
-#include <task.h>
 #include <stdint.h>
 #include <sound.h>
+#include <al.h>
 
-void play_sound(uint32_t frequency) {
-    if (frequency == 0) return;
+static short sound_samples[AL_MIX_SAMPLES];
+static ALsizei sound_index = 0;
+static ALsizei sound_count = 0;
 
-    uint32_t division = 1193182 / frequency;
-    outb(0x43, 0xB6);
-    outb(0x42, (uint8_t)(division & 0xFF));
-    outb(0x42, (uint8_t)((division >> 8) & 0xFF));
+void sound_set_freq(uint32_t hz) {
+    uint32_t divisor;
 
-    uint8_t speaker_state = inb(0x61);
-    if (speaker_state != (speaker_state | 3)) {
-        outb(0x61, speaker_state | 3);
+    if (hz == 0) {
+        sound_stop();
+        return;
     }
+
+    divisor = PIT_BASE_FREQ / hz;
+    if (divisor == 0) {
+        divisor = 1;
+    }
+    if (divisor > 65535) {
+        divisor = 65535;
+    }
+
+    outb(PIT_COMMAND, 0xB6);
+    outb(PIT_CHANNEL2, (unsigned char)(divisor & 0xFF));
+    outb(PIT_CHANNEL2, (unsigned char)((divisor >> 8) & 0xFF));
 }
 
-void stop_sound() {
-    uint8_t speaker_state = inb(0x61) & 0xFC;
-    outb(0x61, speaker_state);
+void sound_init() {
+    unsigned char tmp = inb(SOUND_PORT);
+    outb(SOUND_PORT, (unsigned char)(tmp | 0x03));
 }
 
-void beep(uint32_t frequency, uint32_t ticks) {
-    play_sound(frequency);
-    delay_ticks(ticks);
-    stop_sound();
+void sound_stop() {
+    unsigned char tmp = inb(SOUND_PORT);
+    outb(SOUND_PORT, (unsigned char)(tmp & 0xFC));
 }
 
-void play_startup_sound() {
-    beep(233, 80); 
-    beep(349, 80); 
-    beep(311, 80);
-    beep(466, 80); 
-    beep(523, 80);
-    
-    beep(698, 100); 
-    beep(695, 70); 
-    beep(690, 70);
-}
+void sound_tick() {
+    short sample;
+    int normal;
+    uint32_t freq;
 
-void play_imperial_march() {
-    beep(NOTE_a, ONE_BEAT); delay_ticks(2);
-    beep(NOTE_a, ONE_BEAT); delay_ticks(2);
-    beep(NOTE_a, ONE_BEAT); delay_ticks(2);
-    beep(NOTE_f, HALF_BEAT * 3); 
-    beep(NOTE_cH, HALF_BEAT);
-    
-    beep(NOTE_a, ONE_BEAT); delay_ticks(2);
-    beep(NOTE_f, HALF_BEAT * 3);
-    beep(NOTE_cH, HALF_BEAT);
-    beep(NOTE_a, ONE_BEAT * 2); 
+    if (sound_index >= sound_count) {
+        alMixUpdate(sound_samples, AL_MIX_SAMPLES);
+        sound_index = 0;
+        sound_count = AL_MIX_SAMPLES;
+    }
+
+    sample = sound_samples[sound_index];
+    sound_index++;
+
+    normal = ((int)sample + 32768) / 256;
+    if (normal < 1) {
+        normal = 1;
+    }
+    if (normal > 256) {
+        normal = 256;
+    }
+
+    freq = (uint32_t)(200 + normal * 16);
+    sound_set_freq(freq);
 }

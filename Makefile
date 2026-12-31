@@ -10,19 +10,19 @@ ifeq ($(ARCH),x86)
     ASFLAGS_ELF := -f elf32
     CFLAGS      := -m32 -ffreestanding -fno-stack-protector -fno-leading-underscore \
             	-mgeneral-regs-only -mno-red-zone -I./include -c \
-               -fno-pic -fno-asynchronous-unwind-tables -fno-strict-aliasing -fpack-struct \
-			   -mno-sse -O2 -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable \
-			   -Wno-unused-but-set-variable -Wno-unused-value -Wno-missing-field
+                -fno-pic -fno-asynchronous-unwind-tables -fno-strict-aliasing -fpack-struct \
+			    -mno-sse -O2 -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable \
+			    -Wno-unused-but-set-variable -Wno-unused-value -Wno-missing-field
     LDFLAGS     := -m elf_i386 -T linker.ld --nostdlib --static
 
     OBJ := init.o kernel.o cmos.o screen.o mouse_asm.o math.o keyboard.o font.o inout.o \
            mouse.o wrappers.o idt.o isr.o task.o ata.o fat.o read.o write.o \
            sound.o pci_x86.o rtl8139.o mm.o syscalls.o forth.o sys.o \
-		   paging.o vfs.o casm.o manual.o signal.o desktop.o string.o memory.o \
-		   convert.o keyboard_x86.o pci.o manual_x86.o calc3d.o edges.o nodes.o \
-		   rotate.o project.o fill.o screen_x86.o multiline.o icon.o \
-		   net_dev.o net.o arp.o ip.o icmp.o arp_cache.o sched.o mutex.o \
-		   acpi.o aml.o
+           paging.o vfs.o casm.o manual.o signal.o desktop.o string.o memory.o \
+	       convert.o keyboard_x86.o pci.o manual_x86.o calc3d.o edges.o nodes.o \
+	       rotate.o project.o fill.o screen_x86.o multiline.o icon.o \
+	       net_dev.o net.o arp.o ip.o icmp.o arp_cache.o sched.o mutex.o \
+	       acpi.o aml.o buffer.o mix.o source.o
 
 else ifeq ($(ARCH),riscv)
     AS      := riscv64-unknown-elf-gcc
@@ -33,24 +33,25 @@ else ifeq ($(ARCH),riscv)
     ASFLAGS_ELF := -c -march=rv32ima_zicsr -mabi=ilp32
     CFLAGS      := -march=rv32ima_zicsr -mabi=ilp32 -ffreestanding -fno-stack-protector \
                    -ffunction-sections -I./include -c -fno-pic -O2 -Wno-unused-parameter \
-				   -Wno-unused-function -Wno-unused-variable \
-			       -Wno-unused-but-set-variable -Wno-unused-value -Wno-missing-field
+		   		   -Wno-unused-function -Wno-unused-variable \
+		           -Wno-unused-but-set-variable -Wno-unused-value -Wno-missing-field
     LDFLAGS     := -m elf32lriscv -T arch/risc-v/linker_riscv.ld --nostdlib --static
 
     OBJ := boot.o init_riscv.o mm.o uart.o font.o keyboard_riscv.o manual.o \
 	       convert.o string.o pci_riscv.o timer.o keyboard.o pci.o manual_riscv.o screen.o \
-		   gpu.o screen_riscv.o desktop.o kernel.o memory.o ansi.o mutex.o
+           gpu.o screen_riscv.o desktop.o kernel.o memory.o ansi.o mutex.o calc3d.o edges.o \
+           nodes.o rotate.o project.o fill.o math.o clock.o buffer.o mix.o source.o
 endif
 
-vpath %.c kernel/main kernel arch/x86/kernel arch/x86/drivers/cmos drivers/screen drivers/screen/font arch/x86/drivers/mouse \
-          drivers/keyboard arch/x86/drivers/ata arch/x86/drivers/sound \
-          arch/x86/drivers/pci arch/x86/drivers/rtl8139 arch/x86/fs/fat12 \
-          lib arch/x86/usr/forth arch/x86/usr/casm arch/x86/usr arch/x86 arch/risc-v arch/risc-v/drivers/uart \
-		  drivers/keybrd  arch/risc-v/drivers/pci arch/risc-v/drivers/keyboard \
-		  arch/risc-v/kernel arch/x86/fs arch/x86/drivers/keyboard drivers/pci \
-		  commands arch/risc-v/commands Calc3D arch/risc-v/drivers/virtio \
-	      arch/x86/drivers/screen arch/x86/usr/commands arch/risc-v/drivers/screen net \
-		  arch/x86/drivers/acpi
+vpath %.c kernel/main kernel arch/x86/kernel arch/x86/drivers/cmos drivers/screen \
+		  drivers/screen/font arch/x86/drivers/mouse drivers/keyboard arch/x86/drivers/ata \
+		  arch/x86/drivers/sound arch/x86/drivers/pci arch/x86/drivers/rtl8139 \
+		  arch/x86/fs/fat12 lib arch/x86/usr/forth arch/x86/usr/casm arch/x86/usr arch/x86 \
+		  arch/risc-v arch/risc-v/drivers/uart drivers/keybrd arch/risc-v/drivers/pci \
+		  arch/risc-v/drivers/keyboard arch/risc-v/kernel arch/x86/fs \
+		  arch/x86/drivers/keyboard drivers/pci commands arch/risc-v/commands \
+		  Calc3D arch/risc-v/drivers/virtio arch/x86/drivers/screen arch/x86/usr/commands \
+		  arch/risc-v/drivers/screen net arch/x86/drivers/acpi OpenAL
 
 vpath %.asm arch/x86/boot arch/x86/kernel arch/x86/drivers/mouse/asm arch/x86/cpu/idt/asm
 vpath %.S arch/risc-v/boot 
@@ -136,7 +137,8 @@ run: os-image.img
 	-device ide-hd,drive=disk0,bus=ide.0 \
 	-netdev tap,id=net0,ifname=tap0,script=no,downscript=no \
     -object filter-dump,id=f1,netdev=net0,file=traffic.pcap \
-    -device rtl8139,netdev=net0 -machine q35
+    -device rtl8139,netdev=net0 -machine q35,pcspk-audiodev=snd0 \
+	-audiodev wav,id=snd0,path=sound_out.wav
 
 ahci:
 	qemu-system-i386 -device ich9-ahci,id=ahci \

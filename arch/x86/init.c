@@ -2,8 +2,6 @@
 #include <cmos.h>
 #include <mouse.h>
 #include <idt.h>
-#include <ata.h>
-#include <sound.h>
 #include <task.h>
 #include <vfs.h>
 #include <video.h>
@@ -74,9 +72,6 @@ void boot() {
 
     is_scaled = 1;
     printk("Welcome to CalcOS!", COLOR_BLACK);
-    is_scaled = 2;
-    play_startup_sound();
-
     is_scaled = 0;
     __asm__ __volatile__("sti");
 }

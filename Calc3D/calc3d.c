@@ -24,6 +24,19 @@ void draw_cube(int pos_x, int pos_y, int pos_z, int angle_y, int angle_x) {
         points2d[i] = project(node, pos_x, pos_y);
     }
 
+    #if defined(__riscv)
+    struct Face {
+        int v[4];
+        uint32_t color;
+    } faces[6] = {
+        {{0, 1, 2, 3}, COLOR_DARK},
+        {{4, 5, 1, 0}, COLOR_DARK_GRAY},
+        {{4, 0, 3, 7}, COLOR_DARK_GRAY},
+        {{1, 5, 6, 2}, COLOR_DARK_GRAY},
+        {{3, 2, 6, 7}, COLOR_DARK_GRAY},
+        {{5, 4, 7, 6}, COLOR_DARK_GRAY}
+    };
+    #else
     struct Face { 
         int v[4]; 
         uint8_t color; 
@@ -35,6 +48,7 @@ void draw_cube(int pos_x, int pos_y, int pos_z, int angle_y, int angle_x) {
         {{3, 2, 6, 7}, COLOR_DARK_GRAY}, 
         {{5, 4, 7, 6}, COLOR_DARK_GRAY}       
     };
+    #endif
 
     for (int i = 0; i < 6; i++) {
         Point2D p0 = points2d[faces[i].v[0]];

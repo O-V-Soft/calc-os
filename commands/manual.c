@@ -26,12 +26,10 @@ Command commands[] = {
     {"exit", exit2},
     {"su", su},
     {"casm", casm},
-    {"empire", empire},
     {"cat", cat},
     {"touch", touch},
     {"ping", ping},
     {"forth", forth},
-    {"cube", cube},
     {NULL, NULL}
 };
 #endif
@@ -83,14 +81,12 @@ void help() {
     print("  ping - ping the network\n");
     print("  reboot - reboot the system\n");
     print("  forth - Forth interpreter\n");
-    print("  empire - play imperial march\n");
     print("  umount - umount FS\n");
     print("  mount - mount FS\n");
     print("  casm - Calc Assembly Compiler\n");
     print("  su - change to root\n");
     print("  exit - change to user\n");
     print("  whoami - print current user\n");
-    print("  cube - spin the cube\n");
     #endif
 }
 

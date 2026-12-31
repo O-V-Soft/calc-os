@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <sound.h>
 #include <acpi.h>
+#include <sound.h>
 
 struct idt_entry   idt_entry[256];
 struct idt_pointer idtp;
@@ -60,6 +61,8 @@ void pic_unmask(uint8_t irq) {
 
 uint32_t timer_handler(uint32_t esp) {
     check_signals(current_task, (uint32_t*)esp);
+
+    sound_tick();
 
     uint32_t new_esp = schedule(esp);
 

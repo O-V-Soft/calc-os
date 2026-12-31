@@ -130,7 +130,12 @@ void draw_rect(int x, int y, int width, int height, uint32_t color);
 void draw_line(int x1, int y1, int x2, int y2, uint32_t color);
 #endif
 
+#if defined(__riscv)
+void draw_filled_triangle(Point2D p1, Point2D p2, Point2D p3, uint32_t color);
+#else
 void draw_filled_triangle(Point2D p1, Point2D p2, Point2D p3, uint8_t color);
+#endif
+
 Point2D project(Point3D point, int screen_offset_x, int screen_offset_y);
 void draw_cube(int pos_x, int pos_y, int pos_z, int angle_y, int angle_x);
 Point3D rotate_y(Point3D p, int angle);

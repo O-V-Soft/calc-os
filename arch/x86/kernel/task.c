@@ -15,7 +15,7 @@ static void task_returned() {
         delete_task(current_task->pid);
     }
 
-    for (;;) {
+    while (1) {
         __asm__ __volatile__("sti; hlt");
     }
 }

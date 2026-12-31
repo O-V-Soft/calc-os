@@ -82,6 +82,18 @@ void print(const char *msg) {
     printk(msg, COLOR_WHITE);
 }
 
+void draw_h_line(int x1, int x2, int y, uint8_t color) {
+    if (x1 > x2) { 
+        int t = x1; 
+        x1 = x2; 
+        x2 = t; 
+    }
+
+    for (int x = x1; x <= x2; x++) {
+        put_pixel(x, y, color);
+    }
+}
+
 void draw_rect(int x, int y, int width, int height, uint32_t color) {
     for (int ry = y; ry < y + height; ry++) {
         for (int rx = x; rx < x + width; rx++) {

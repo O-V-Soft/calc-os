@@ -6,13 +6,13 @@
 #include <utils.h>
 
 void devices2() {
-  pci_print_devices();
+    pci_print_devices();
 }
 
 void lifetime() {
-  itoa(timer_ticks, buffer);
-  printk(buffer, COLOR_WHITE);
-  printk("\n", COLOR_WHITE);
+    itoa(timer_ticks, buffer);
+    printk(buffer, COLOR_WHITE);
+    printk("\n", COLOR_WHITE);
 }
 
 void whoami() {

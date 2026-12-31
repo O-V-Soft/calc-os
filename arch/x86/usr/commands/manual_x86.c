@@ -42,10 +42,6 @@ void casm() {
     assemble_to_bin(name, buffer);
 }
 
-void empire() {
-    play_imperial_march();
-}
-
 void cat() {
     char *file_name = strtok(NULL, " ");
     if (file_name == NULL) {
@@ -145,37 +141,4 @@ void ping() {
     
     struct net_device* dev = get_primary_net_device();
     net_ping(dev, ipv4_parse(ip));
-}
-
-void cube() {
-    int angle_x = 0;
-    int angle_y = 0;
-
-    while (1) {
-        uint8_t code = get_scancode();
-        int step = 5;
-
-        if (code == 0x01) {
-            return;
-        } else if (code != 0) {
-            switch (code) {
-                case 0x48:
-                    angle_x = (angle_x + step) % 360;
-                    break;
-                case 0x50:
-                    angle_x = (angle_x - step + 360) % 360;
-                    break;
-                case 0x4B:
-                    angle_y = (angle_y - step + 360) % 360;
-                    break;
-                case 0x4D:
-                    angle_y = (angle_y + step) % 360;
-                    break;
-                default:
-                    break;
-            }
-            screen_clear();
-            draw_cube(525, 400, 50, angle_y, angle_x);
-        } 
-    } 
 }

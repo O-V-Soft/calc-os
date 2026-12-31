@@ -191,6 +191,11 @@ void graphics() {
         draw_file_icons();
         #endif
 
+        #if defined(__riscv)
+        clock_main();
+        flush_gpu();
+        #endif
+
         if (show_crt_window == 1) {
             is_window_crt = 1;
 
@@ -221,7 +226,12 @@ void graphics() {
     }
     else if (current_mode == 3) {
         draw_desktop();
-        
+
+        #if defined(__riscv)
+        clock_main();
+        flush_gpu();
+        #endif
+
         if (draw_0 == 1) {
             draw_button(78, 5, 136, 26, "Terminal", COLOR_DARK_GRAY, COLOR_WHITE);
             draw_button(191, 11, 15, 15, "x", COLOR_WHITE, COLOR_BLACK);
@@ -242,7 +252,7 @@ void graphics() {
             draw_button(65, 85, 15, 15, "r", COLOR_BLACK, COLOR_WHITE);
         }
 
-    #if !defined(__riscv)
+        #if !defined(__riscv)
         x = 0;
         y = 96;
         print("System Information:\n");
@@ -253,13 +263,18 @@ void graphics() {
         } else {
             print("BAD. Please insert a new CMOS battery\n");
         }
-    #endif
+        #endif
     }
     else if (current_mode == 1) {
         is_scaled = 0;
 
         if (draw_1 == 1) {
             draw_desktop();
+       
+            #if defined(__riscv)
+            clock_main();
+            flush_gpu();
+            #endif
 
             if (draw_0 == 1) {
                 draw_button(78, 5, 136, 26, "Terminal", COLOR_DARK_GRAY, COLOR_WHITE);
@@ -296,7 +311,12 @@ void graphics() {
         }
     }
     else {
-	draw_desktop();
+	    draw_desktop();
+
+        #if defined(__riscv)
+        clock_main();
+        flush_gpu();
+        #endif
 
         if (draw_0 == 1) {
             draw_button(78, 5, 136, 26, "Terminal", COLOR_DARK_GRAY, COLOR_WHITE);
