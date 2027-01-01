@@ -59,7 +59,4 @@ void alSourcePlay(ALuint source);
 void alSourcePause(ALuint source);
 void alSourceStop(ALuint source);
 
-void alMixUpdate(short *output, ALsizei sample_count);
-short *alGetMixBuffer();
-
 #endif

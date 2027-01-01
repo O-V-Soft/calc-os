@@ -1,4 +1,5 @@
 #include <al.h>
+#include <sound.h>
 
 ALSource al_sources[AL_MAX_SOURCES];
 
@@ -81,9 +82,19 @@ void alGetSourcei(ALuint source, ALenum param, ALint *value) {
 }
 
 void alSourcePlay(ALuint source) {
-    if (source > 0 && source < AL_MAX_SOURCES && al_sources[source].active == AL_TRUE) {
-        al_sources[source].state = AL_PLAYING;
+    ALBuffer *buf;
+    uint32_t sample_count;
+    uint32_t byte_count;
+    uint8_t gain_val;
+
+    struct audio_device *audio_dev = get_primary_audio_device();
+
+    if (source >= AL_MAX_SOURCES || !al_sources[source].active) {
+        return;
     }
+
+    al_sources[source].state = AL_PLAYING;
+    al_sources[source].position = 0;
 }
 
 void alSourcePause(ALuint source) {
@@ -94,6 +105,8 @@ void alSourcePause(ALuint source) {
 
 void alSourceStop(ALuint source) {
     if (source > 0 && source < AL_MAX_SOURCES && al_sources[source].active == AL_TRUE) {
+        struct audio_device *audio_dev = get_primary_audio_device();
+
         al_sources[source].state = AL_STOPPED;
         al_sources[source].position = 0;
     }

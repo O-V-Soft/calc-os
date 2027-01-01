@@ -6,7 +6,6 @@
 #include <vfs.h>
 #include <video.h>
 #include <utils.h>
-#include <keyboard.h>
 #include <stdint.h>
 #include <pci.h>
 #include <mm.h>

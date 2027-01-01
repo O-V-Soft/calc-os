@@ -35,7 +35,7 @@ extern char buffer[4096];
 #define find_file_in_root(cmd_file_fat) (0);
 #define sys_exec(cmd_file_fat) __asm__ __volatile__ ("nop");
 #define create_file(name11, buffer, len) __asm__ __volatile__ ("nop");
-
+#define create_task(entry_point) __asm__ __volatile__ ("nop");
 static inline void sys_wait_string(char *buf) {
     __asm__ volatile("nop");
 }

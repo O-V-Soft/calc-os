@@ -62,8 +62,6 @@ void pic_unmask(uint8_t irq) {
 uint32_t timer_handler(uint32_t esp) {
     check_signals(current_task, (uint32_t*)esp);
 
-    sound_tick();
-
     uint32_t new_esp = schedule(esp);
 
     outb(0x20, 0x20); 
