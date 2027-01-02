@@ -12,6 +12,7 @@
 #include <net_dev.h>
 #include <net.h>
 #include <acpi.h>
+#include <sound.h>
 
 extern uint32_t __bss_start[];
 extern uint32_t __bss_safe_end[];
@@ -51,6 +52,15 @@ void boot() {
         rtl8139_init();
 	    rtl8139_register();
         struct net_device* net_device = get_primary_net_device();
+        printk("[OK]\n\n", COLOR_WHITE);
+    } else {
+        printk("[ERR]\n\n", COLOR_WHITE);
+    }
+
+    printk("Initializing audio device...                 ", COLOR_WHITE);
+    register_pcspk_device();
+    audio_device_t *audio_dev = get_primary_audio_device();
+    if (audio_dev != 0) {
         printk("[OK]\n\n", COLOR_WHITE);
     } else {
         printk("[ERR]\n\n", COLOR_WHITE);

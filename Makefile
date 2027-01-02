@@ -22,7 +22,7 @@ ifeq ($(ARCH),x86)
 	       convert.o keyboard_x86.o pci.o manual_x86.o calc3d.o edges.o nodes.o \
 	       rotate.o project.o fill.o screen_x86.o multiline.o icon.o \
 	       net_dev.o net.o arp.o ip.o icmp.o arp_cache.o sched.o mutex.o \
-	       acpi.o aml.o buffer.o source.o audio.o
+	       acpi.o aml.o buffer.o source.o audio.o speaker.o
 
 else ifeq ($(ARCH),riscv)
     AS      := riscv64-unknown-elf-gcc
@@ -40,18 +40,19 @@ else ifeq ($(ARCH),riscv)
     OBJ := boot.o init_riscv.o mm.o uart.o font.o keyboard_riscv.o manual.o \
 	       convert.o string.o pci_riscv.o timer.o keyboard.o pci.o manual_riscv.o screen.o \
            gpu.o screen_riscv.o desktop.o kernel.o memory.o ansi.o mutex.o calc3d.o edges.o \
-           nodes.o rotate.o project.o fill.o math.o clock.o buffer.o source.o audio.o
+           nodes.o rotate.o project.o fill.o math.o clock.o buffer.o source.o audio.o net_dev.o
 endif
 
 vpath %.c kernel/main kernel arch/x86/kernel arch/x86/drivers/cmos drivers/screen \
-		  drivers/screen/font arch/x86/drivers/mouse drivers/keyboard arch/x86/drivers/ata \
-		  arch/x86/drivers/audio arch/x86/drivers/pci arch/x86/drivers/rtl8139 \
+		  drivers/screen/font arch/x86/drivers/mouse drivers/keyboard arch/x86/drivers/drive \
+		  arch/x86/drivers/audio arch/x86/drivers/pci arch/x86/drivers/net_dev \
 		  arch/x86/fs/fat12 lib arch/x86/usr/forth arch/x86/usr/casm arch/x86/usr arch/x86 \
 		  arch/risc-v arch/risc-v/drivers/uart drivers/keybrd arch/risc-v/drivers/pci \
 		  arch/risc-v/drivers/keyboard arch/risc-v/kernel arch/x86/fs \
-		  arch/x86/drivers/keyboard drivers/pci commands arch/risc-v/commands \
-		  Calc3D arch/risc-v/drivers/virtio arch/x86/drivers/screen arch/x86/usr/commands \
-		  arch/risc-v/drivers/screen net arch/x86/drivers/acpi OpenAL
+		  arch/x86/drivers/keyboard drivers/pci drivers/net_dev commands \
+		  arch/risc-v/commands drivers/audio Calc3D arch/risc-v/drivers/virtio \
+		  arch/x86/drivers/screen arch/x86/usr/commands arch/risc-v/drivers/screen net \
+		  arch/x86/drivers/acpi OpenAL
 
 vpath %.asm arch/x86/boot arch/x86/kernel arch/x86/drivers/mouse/asm arch/x86/cpu/idt/asm
 vpath %.S arch/risc-v/boot 
@@ -137,7 +138,8 @@ run: os-image.img
 	-device ide-hd,drive=disk0,bus=ide.0 \
 	-netdev tap,id=net0,ifname=tap0,script=no,downscript=no \
 	-object filter-dump,id=f1,netdev=net0,file=traffic.pcap \
-	-device rtl8139,netdev=net0 -machine q35 
+	-device rtl8139,netdev=net0 -machine q35 \
+	-machine q35,pcspk-audiodev=snd0 -audiodev wav,id=snd0,path=sound_out.wav
 
 ahci:
 	qemu-system-i386 -device ich9-ahci,id=ahci \

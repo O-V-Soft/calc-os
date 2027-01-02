@@ -83,18 +83,24 @@ void alGetSourcei(ALuint source, ALenum param, ALint *value) {
 
 void alSourcePlay(ALuint source) {
     ALBuffer *buf;
-    uint32_t sample_count;
-    uint32_t byte_count;
-    uint8_t gain_val;
 
-    struct audio_device *audio_dev = get_primary_audio_device();
-
-    if (source >= AL_MAX_SOURCES || !al_sources[source].active) {
+    if (source == 0 || source >= AL_MAX_SOURCES || !al_sources[source].active) {
         return;
     }
 
+    audio_device_t *audio_dev = get_primary_audio_device();
+
     al_sources[source].state = AL_PLAYING;
     al_sources[source].position = 0;
+
+    if (al_sources[source].buffer > 0 && al_sources[source].buffer < AL_MAX_BUFFERS) {
+        buf = &al_buffers[al_sources[source].buffer];
+        if (buf->active) {
+            audio_dev->play(buf);
+        }
+    }
+
+    al_sources[source].state = AL_STOPPED;
 }
 
 void alSourcePause(ALuint source) {

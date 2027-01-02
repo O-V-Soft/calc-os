@@ -1,12 +1,11 @@
 #ifndef SOUND_H
 #define SOUND_H
 #include <stdint.h>
+#include <al.h>
 
 typedef struct audio_device {
     int (*init)();
-    void (*put_sample)(uint8_t sample);
-    void (*play)();
-    void (*set_data)(uint8_t *pcm, uint32_t size, uint32_t step_delay);
+    void (*play)(const ALBuffer *buf);
 } audio_device_t;
 
 #define SB_BASE       0x220
@@ -20,6 +19,6 @@ typedef struct audio_device {
 void register_audio_device(struct audio_device *dev);
 audio_device_t *get_primary_audio_device();
 
-void sb_register();
+void register_pcspk_device();
 
 #endif 

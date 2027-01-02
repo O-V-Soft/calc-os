@@ -1,8 +1,5 @@
-#include <cmos.h>
 #include <video.h>
-#include <mouse.h>
 #include <utils.h>
-#include <keyboard.h>
 #include <ata.h>
 #include <idt.h>
 #include <stdint.h>
