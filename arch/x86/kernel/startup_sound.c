@@ -103,7 +103,7 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
 }
 
 void play_startup_sound() {
-    fill_pleasant_fast_rise(beep_pcm, BEEP_SAMPLES, BEEP_RATE);
+    fill_startup_sound(beep_pcm, BEEP_SAMPLES, BEEP_RATE);
 
     if (beep_buf == 0) {
         alGenBuffers(1, &beep_buf);
