@@ -21,4 +21,6 @@ audio_device_t *get_primary_audio_device();
 
 void register_pcspk_device();
 
+void play_startup_sound();
+
 #endif 
