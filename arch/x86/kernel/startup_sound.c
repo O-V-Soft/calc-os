@@ -1,27 +1,27 @@
 #include <stdint.h>
 #include <sound.h>
 
-#define BEEP_RATE 100
-#define BEEP_SEC 10
-#define BEEP_SAMPLES (BEEP_RATE * BEEP_SEC)
-#define WAVE_LUT_SIZE 64
+#define STARTUP_RATE 100u
+#define STARTUP_SEC 10u
+#define STARTUP_SAMPLES (STARTUP_RATE * STARTUP_SEC)
+#define WAVE_LUT_SIZE 64u
 
-static uint16_t beep_pcm[BEEP_SAMPLES];
-static ALuint beep_buf = 0;
-static ALuint beep_src = 0;
+static uint16_t startup_pcm[STARTUP_SAMPLES];
+static ALuint startup_buf = 0u;
+static ALuint startup_src = 0u;
 static uint32_t wave_lut[WAVE_LUT_SIZE];
-static uint32_t wave_lut_ready = 0;
+static uint32_t wave_lut_ready = 0u;
 
-static void init_startup_sound() {
+void init_startup_sound(void) {
     uint32_t i;
 
-    for (i = 0; i < WAVE_LUT_SIZE; i++) {
+    for (i = 0u; i < WAVE_LUT_SIZE; i++) {
         uint32_t tri;
         uint32_t sq_tri;
 
-        if (i < 16) {
+        if (i < 16u) {
             tri = 1000u + ((i * 1000u) / 16u);
-        } else if (i < 48) {
+        } else if (i < 48u) {
             tri = 2000u - (((i - 16u) * 2000u) / 32u);
         } else {
             tri = ((i - 48u) * 1000u) / 16u;
@@ -36,20 +36,20 @@ static void init_startup_sound() {
 
 void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_rate) {
     uint32_t i;
-    uint32_t phase = 0;
+    uint32_t phase = 0u;
     uint32_t rise_samples;
     uint32_t fade_in;
     uint32_t fade_out;
 
-    if (dst == 0 || total_samples == 0 || sample_rate == 0) {
+    if (dst == 0u || total_samples == 0u || sample_rate == 0u) {
         return;
     }
 
-    if (wave_lut_ready == 0) {
+    if (wave_lut_ready == 0u) {
         init_startup_sound();
     }
 
-    rise_samples = (sample_rate * 3u) / 2u;
+    rise_samples = sample_rate;
     if (rise_samples < 1u) {
         rise_samples = 1u;
     }
@@ -57,10 +57,10 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
         rise_samples = total_samples;
     }
 
-    fade_in = 15u;
-    fade_out = 25u;
+    fade_in = 10u;
+    fade_out = 20u;
 
-    for (i = 0; i < total_samples; i++) {
+    for (i = 0u; i < total_samples; i++) {
         uint32_t freq;
         uint32_t env;
         uint32_t step;
@@ -68,9 +68,9 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
         uint32_t sample;
 
         if (i < rise_samples) {
-            freq = 440u + ((i * 660u) / rise_samples);
+            freq = 330u + ((i * 330u) / rise_samples);
         } else {
-            freq = 1100u;
+            freq = 660u;
         }
 
         env = 1000u;
@@ -86,7 +86,7 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
 
         idx = (phase >> 10) & (WAVE_LUT_SIZE - 1u);
         sample = (wave_lut[idx] * env) / 1000u;
-        sample = (sample * 16u) + 16384u;
+        sample = (sample * 8u) + 16384u;
 
         if (sample > 65535u) {
             sample = 65535u;
@@ -95,32 +95,33 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
         dst[i] = (uint16_t)sample;
 
         step = (freq * 65536u) / sample_rate;
-        phase = phase + step;
-        if (phase >= 65536u) {
-            phase = phase - 65536u;
-        }
+        phase = (phase + step) & 65535u;
     }
 }
 
-void play_startup_sound() {
-    fill_startup_sound(beep_pcm, BEEP_SAMPLES, BEEP_RATE);
-
-    if (beep_buf == 0) {
-        alGenBuffers(1, &beep_buf);
+void play_startup_sound(void) {
+    if (wave_lut_ready == 0u) {
+        init_startup_sound();
     }
-    if (beep_src == 0) {
-        alGenSources(1, &beep_src);
+
+    fill_startup_sound(startup_pcm, STARTUP_SAMPLES, STARTUP_RATE);
+
+    if (startup_buf == 0u) {
+        alGenBuffers(1, &startup_buf);
+    }
+    if (startup_src == 0u) {
+        alGenSources(1, &startup_src);
     }
 
     alBufferData(
-        beep_buf,
+        startup_buf,
         AL_FORMAT_MONO16,
-        (const short*)beep_pcm,
-        (ALsizei)(BEEP_SAMPLES * sizeof(uint16_t)),
-        BEEP_RATE
+        (const short*)startup_pcm,
+        (ALsizei)(STARTUP_SAMPLES * sizeof(uint16_t)),
+        (ALsizei)STARTUP_RATE
     );
-    alSourcei(beep_src, AL_LOOPING, AL_FALSE);
-    alSourcei(beep_src, AL_GAIN, 100);
-    alSourcei(beep_src, AL_BUFFER, (ALint)beep_buf);
-    alSourcePlay(beep_src);
+    alSourcei(startup_src, AL_LOOPING, AL_FALSE);
+    alSourcei(startup_src, AL_GAIN, 100);
+    alSourcei(startup_src, AL_BUFFER, (ALint)startup_buf);
+    alSourcePlay(startup_src);
 }
