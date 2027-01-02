@@ -41,8 +41,9 @@ static void pcspk_play_buffer(const ALBuffer *buf) {
     uint32_t total_samples;
     uint32_t step;
     uint32_t i;
+    uint32_t last_freq = 0u;
 
-    if (buf == 0 || buf->data == 0 || buf->size <= 0) {
+    if (buf == 0u || buf->data == 0u || buf->size <= 0) {
         return;
     }
 
@@ -54,32 +55,20 @@ static void pcspk_play_buffer(const ALBuffer *buf) {
         step = 1u;
     }
 
-    if (total_samples == 0) {
+    if (total_samples == 0u) {
         return;
     }
 
-    for (i = 0; i < total_samples; i++) {
-        int s;
-        uint32_t mag;
-        uint32_t freq;
+    for (i = 0u; i < total_samples; i++) {
+        uint16_t raw = (uint16_t)buf->data[i * step];
+        uint32_t freq = (uint32_t)raw;
 
-        if (buf->format == AL_FORMAT_STEREO16) {
-            int l = buf->data[i * step];
-            int r = buf->data[i * step + 1u];
-            s = (l + r) / 2;
-        } else {
-            s = buf->data[i * step];
+        if (freq != last_freq) {
+            pcspk_enable(freq);
+            last_freq = freq;
         }
 
-        if (s < 0) {
-            mag = (uint32_t)(-s);
-        } else {
-            mag = (uint32_t)s;
-        }
-
-        freq = 200u + ((mag * 2000u) >> 15);
-        pcspk_enable(freq);
-        delay_ticks(1);
+        delay_ticks(1u);
     }
 
     pcspk_disable();
