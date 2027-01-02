@@ -97,9 +97,11 @@ void __attribute__((section(".text.entry"))) kernel_main() {
 	sti();
     current_mode = 0;
 
-    create_task(task2_main);
+    /*create_task(task2_main);
     create_task(task3_main);
-    create_task(hardware_check_main);
+    create_task(hardware_check_main);*/
+
+	play_startup_sound();
 
     while (1) {
         hlt();
