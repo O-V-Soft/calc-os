@@ -16,19 +16,17 @@ void init_startup_sound(void) {
     uint32_t i;
 
     for (i = 0u; i < WAVE_LUT_SIZE; i++) {
-        uint32_t tri;
-        uint32_t sq_tri;
+        uint32_t val;
 
         if (i < 16u) {
-            tri = 1000u + ((i * 1000u) / 16u);
+            val = 500u + ((i * 500u) / 16u);
         } else if (i < 48u) {
-            tri = 2000u - (((i - 16u) * 2000u) / 32u);
+            val = 1000u - (((i - 16u) * 1000u) / 32u);
         } else {
-            tri = ((i - 48u) * 1000u) / 16u;
+            val = ((i - 48u) * 500u) / 16u;
         }
 
-        sq_tri = (tri * tri) / 2000u;
-        wave_lut[i] = (tri + sq_tri) / 2u;
+        wave_lut[i] = val;
     }
 
     wave_lut_ready = 1u;
@@ -57,20 +55,21 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
         rise_samples = total_samples;
     }
 
-    fade_in = 10u;
-    fade_out = 20u;
+    fade_in = 15u;
+    fade_out = 25u;
 
     for (i = 0u; i < total_samples; i++) {
         uint32_t freq;
         uint32_t env;
         uint32_t step;
         uint32_t idx;
+        uint32_t amp;
         uint32_t sample;
 
         if (i < rise_samples) {
-            freq = 330u + ((i * 330u) / rise_samples);
+            freq = 180u + ((i * 180u) / rise_samples);
         } else {
-            freq = 660u;
+            freq = 360u;
         }
 
         env = 1000u;
@@ -84,9 +83,10 @@ void fill_startup_sound(uint16_t *dst, uint32_t total_samples, uint32_t sample_r
             }
         }
 
+        amp = 200u + ((i * 600u) / total_samples);
         idx = (phase >> 10) & (WAVE_LUT_SIZE - 1u);
-        sample = (wave_lut[idx] * env) / 1000u;
-        sample = (sample * 8u) + 16384u;
+        sample = (((wave_lut[idx] * amp) / 1000u) * env) / 1000u;
+        sample = 32768u + sample;
 
         if (sample > 65535u) {
             sample = 65535u;
